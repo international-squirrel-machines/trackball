@@ -3,7 +3,8 @@
 USB trackball — RP2040, USB-C, optical sensor under a ~34 mm ball cup, 3 buttons + EC11 scroll.
 Original International Squirrel Machines design (not QMK / not a third-party PCB clone).
 
-Generate KiCad + fab: `python3 scripts/build_trackball.py`  
+See [output reproduction](REPRODUCING.md) for the KiCad library and generator setup.
+
 Target: **ERC 0 errors**, **DRC 0 errors** (`kicad-cli … --severity-error --exit-code-violations`).
 
 ## Layout
@@ -17,11 +18,11 @@ Target: **ERC 0 errors**, **DRC 0 errors** (`kicad-cli … --severity-error --ex
 | Sensor | `ISM_OpticalSensor` / `ISM_OpticalSensor_8pad` looking up at the ball |
 | PCB | 90 × 110 mm, 4-layer |
 
-Project-local lib tables in `kicad/` point at `${KIPRJMOD}/../../common/kicad` for ISM libs and `${KICAD8_SYMBOL_DIR}` / `${KICAD8_FOOTPRINT_DIR}` for stock KiCad 8 libs.
+Project-local lib tables in `kicad/` point at `${KIPRJMOD}/../common/kicad` for ISM libs and `${KICAD8_SYMBOL_DIR}` / `${KICAD8_FOOTPRINT_DIR}` for stock KiCad 8 libs.
 
 ## Fab ordering
 
-1. `python3 scripts/build_trackball.py`
+1. Regenerate the files using [the pinned generator setup](REPRODUCING.md).
 2. Upload `fab/ism-trackball-gerbers.zip` (4-layer gerbers + Excellon drill).
 3. SMT: `fab/ism-trackball-cpl.csv` + `fab/BOM.csv` (LCSC where available).
 4. `cd shell && ./export.sh` — print `case_bottom.stl` / `case_top.stl` (STEP boxes also in `shell/`).
@@ -44,7 +45,7 @@ Project-local lib tables in `kicad/` point at `${KIPRJMOD}/../../common/kicad` f
 ## Flash
 
 ```bash
-cd trackball/firmware
+cd firmware
 # requires PICO_SDK_PATH
 mkdir -p build && cd build
 cmake ..
@@ -109,4 +110,4 @@ ESD: USBLC6-2SC6 on D+/D−. MCU pins: USB_DM = RP2040 pin 46, USB_DP = pin 47.
 ## Related
 
 - [#8](https://github.com/squirelworks/international-squirrel-machines/issues/8) Trackball
-- Sibling mouse: `mouse/` (merged in #128)
+- [ISM Mouse](https://github.com/international-squirrel-machines/mouse)

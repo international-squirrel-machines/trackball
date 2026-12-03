@@ -39,13 +39,17 @@ build_firmware() {
   local project="$1"
   local label="$2"
   local output="$artifact_dir/$label"
+  local input="$root/.deps/firmware-input"
+  local build="$root/.deps/firmware-build"
   mkdir -p "$output"
-  cmake -S "$project/firmware" -B "$root/.deps/build-$label" -G Ninja -DPICO_BOARD=pico \
-    -DCMAKE_C_FLAGS="-ffile-prefix-map=$project=/device" \
-    -DCMAKE_CXX_FLAGS="-ffile-prefix-map=$project=/device"
-  cmake --build "$root/.deps/build-$label" --target ism_trackball
-  test -s "$root/.deps/build-$label/ism_trackball.uf2"
-  cp "$root/.deps/build-$label/ism_trackball.uf2" "$output/"
+  # Pico SDK supplies architecture flags. Use the same paths for both clean
+  # builds so absolute paths cannot affect output comparisons.
+  rm -rf "$input" "$build"
+  cp -R "$project/firmware" "$input"
+  cmake -S "$input" -B "$build" -G Ninja -DPICO_BOARD=pico
+  cmake --build "$build" --target ism_trackball
+  test -s "$build/ism_trackball.uf2"
+  cp "$build/ism_trackball.uf2" "$output/"
   file "$output/ism_trackball.uf2"
   sha256sum "$output/ism_trackball.uf2"
 }
