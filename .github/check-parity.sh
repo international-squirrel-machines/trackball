@@ -82,7 +82,8 @@ case "$mode" in
     build_mechanical "$source/$device" source
     build_mechanical "$root" destination
     for part in "${parts[@]}"; do
-      cmp "$artifact_dir/source/$part.stl" "$artifact_dir/destination/$part.stl"
+      /usr/bin/python3 -B "$root/.github/compare-stl.py" \
+        "$artifact_dir/source/$part.stl" "$artifact_dir/destination/$part.stl"
       cmp "$artifact_dir/source/$part.step" "$artifact_dir/destination/$part.step"
     done
     ;;
