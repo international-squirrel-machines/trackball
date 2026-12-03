@@ -70,7 +70,8 @@ case "$mode" in
     ln -sfn "$root/common" "$root/.deps/build-tools/common"
     build_cad "$source/$device" "$source/scripts/build_trackball.py" source "$source/scripts"
     build_cad "$root" "$root/scripts/build_trackball.py" destination "$root/.deps/build-tools/scripts"
-    /usr/bin/python3 "$root/.github/compare-parity.py" "$artifact_dir/source" "$artifact_dir/destination"
+    PYTHONPATH="$root/.deps/build-tools/scripts" /usr/bin/python3 "$root/.github/compare-parity.py" \
+      "$artifact_dir/source" "$artifact_dir/destination"
     ;;
   firmware)
     build_firmware "$source/$device" source

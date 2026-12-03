@@ -1,16 +1,13 @@
 """Compare outputs produced from the two clean checkouts on the same runner."""
 
 import json
-import re
 import sys
 from pathlib import Path
 from zipfile import ZipFile
 
+from kicad_gerber_geometry import geometry
+from kicad_pcb_order import canonical_board
 
-def canonical_board(text):
-    # pcbnew assigns random object identifiers while generating otherwise
-    # equivalent boards. Keep the board data and discard those UUID fields.
-    return re.sub(r'(?m)^\s*\(uuid "[0-9a-f-]+"\)\n', "", text)
 
 
 def manufacture_archive(path):
@@ -22,7 +19,9 @@ def manufacture_archive(path):
         files = {}
         for name in names:
             data = archive.read(name)
-            if name.endswith(".gbrjob"):
+            if data.rstrip().endswith(b"M02*"):
+                files[name] = geometry(data)
+            elif name.endswith(".gbrjob"):
                 job = json.loads(data)
                 job.get("Header", {}).pop("CreationDate", None)
                 files[name] = job

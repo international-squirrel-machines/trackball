@@ -36,7 +36,7 @@ jobs:
         if: matrix.output == 'cad'
         with:
           repository: international-squirrel-machines/ism-hardware-build-tools
-          ref: 367e583c6a20b31b7a49add4a99ea68e85aeb1cc
+          ref: f15410ad648168ad31aaffbebaf7378b4bb1dd1f
           path: .deps/build-tools
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
