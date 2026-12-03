@@ -5,15 +5,12 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 device="trackball"
 source="$root/.deps/source"
 artifact_dir="$root/artifacts"
+mode="${1:?choose cad or firmware}"
 mkdir -p "$artifact_dir"
 git -C "$root" rev-parse HEAD > "$artifact_dir/destination-revision.txt"
 git -C "$source" rev-parse HEAD > "$artifact_dir/source-revision.txt"
 
-# Give the independently checked out libraries the paths the source helpers expect.
-ln -sfn "$root/.deps/library/common" "$root/common"
-ln -sfn "$root/common" "$root/.deps/build-tools/common"
-
-build() {
+build_cad() {
   local project="$1"
   local generator="$2"
   local label="$3"
@@ -36,7 +33,13 @@ build() {
     test -s "$project/shell/$part.step"
     cp "$project/shell/$part.stl" "$project/shell/$part.step" "$output/"
   done
+}
 
+build_firmware() {
+  local project="$1"
+  local label="$2"
+  local output="$artifact_dir/$label"
+  mkdir -p "$output"
   cmake -S "$project/firmware" -B "$root/.deps/build-$label" -G Ninja -DPICO_BOARD=pico \
     -DCMAKE_C_FLAGS="-ffile-prefix-map=$project=/device" \
     -DCMAKE_CXX_FLAGS="-ffile-prefix-map=$project=/device"
@@ -47,7 +50,22 @@ build() {
   sha256sum "$output/ism_trackball.uf2"
 }
 
-build "$source/$device" "$source/scripts/build_trackball.py" source "$source/scripts"
-build "$root" "$root/scripts/build_trackball.py" destination "$root/.deps/build-tools/scripts"
-
-/usr/bin/python3 "$root/.github/compare-parity.py" "$artifact_dir/source" "$artifact_dir/destination"
+case "$mode" in
+  cad)
+    # Restore the library paths expected by the independently checked out helpers.
+    ln -sfn "$root/.deps/library/common" "$root/common"
+    ln -sfn "$root/common" "$root/.deps/build-tools/common"
+    build_cad "$source/$device" "$source/scripts/build_trackball.py" source "$source/scripts"
+    build_cad "$root" "$root/scripts/build_trackball.py" destination "$root/.deps/build-tools/scripts"
+    /usr/bin/python3 "$root/.github/compare-parity.py" "$artifact_dir/source" "$artifact_dir/destination"
+    ;;
+  firmware)
+    build_firmware "$source/$device" source
+    build_firmware "$root" destination
+    cmp "$artifact_dir/source/ism_trackball.uf2" "$artifact_dir/destination/ism_trackball.uf2"
+    ;;
+  *)
+    echo "unknown output mode: $mode" >&2
+    exit 2
+    ;;
+esac

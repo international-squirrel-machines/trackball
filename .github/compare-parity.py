@@ -58,7 +58,7 @@ def main():
     source, destination = map(Path, sys.argv[1:])
     names = {
         "BOM.csv", "erc.rpt", "drc.rpt", "ism-trackball-cpl.csv", "ism-trackball-gerbers.zip",
-        "ism-trackball.kicad_pcb", "ism-trackball.kicad_sch", "ism-trackball.kicad_pro", "ism_trackball.uf2",
+        "ism-trackball.kicad_pcb", "ism-trackball.kicad_sch", "ism-trackball.kicad_pro",
         "case_bottom.stl", "case_bottom.step", "case_top.stl", "case_top.step",
     }
     different = []
