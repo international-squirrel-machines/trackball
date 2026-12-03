@@ -59,7 +59,6 @@ def main():
     names = {
         "BOM.csv", "erc.rpt", "drc.rpt", "ism-trackball-cpl.csv", "ism-trackball-gerbers.zip",
         "ism-trackball.kicad_pcb", "ism-trackball.kicad_sch", "ism-trackball.kicad_pro",
-        "case_bottom.stl", "case_bottom.step", "case_top.stl", "case_top.step",
     }
     different = []
     for name in sorted(names):

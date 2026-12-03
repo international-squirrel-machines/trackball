@@ -5,7 +5,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 device="trackball"
 source="$root/.deps/source"
 artifact_dir="$root/artifacts"
-mode="${1:?choose cad or firmware}"
+mode="${1:?choose cad, firmware or mechanical}"
+parts=(case_bottom case_top)
 mkdir -p "$artifact_dir"
 git -C "$root" rev-parse HEAD > "$artifact_dir/destination-revision.txt"
 git -C "$source" rev-parse HEAD > "$artifact_dir/source-revision.txt"
@@ -21,14 +22,22 @@ build_cad() {
   # Build in fresh locations and require regeneration of every published artifact.
   rm -f "$project"/kicad/{erc,drc}.rpt \
     "$project"/kicad/ism-trackball.kicad_{pcb,sch,pro} \
-    "$project"/fab/{BOM.csv,ism-trackball-cpl.csv,ism-trackball-gerbers.zip} \
-    "$project"/shell/*.{stl,step}
+    "$project"/fab/{BOM.csv,ism-trackball-cpl.csv,ism-trackball-gerbers.zip}
   PYTHONPATH="$helpers" /usr/bin/python3 "$generator" 2>&1 | tee "$output/generator.log"
   cp "$project"/kicad/{erc,drc}.rpt "$project"/kicad/ism-trackball.kicad_{pcb,sch,pro} "$output/"
   cp "$project"/fab/{BOM.csv,ism-trackball-cpl.csv,ism-trackball-gerbers.zip} "$output/"
+}
 
-  bash "$project/shell/export.sh"
-  for part in case_bottom case_top; do
+build_mechanical() {
+  local project="$1"
+  local label="$2"
+  local output="$artifact_dir/$label"
+  mkdir -p "$output"
+  for part in "${parts[@]}"; do
+    rm -f "$project/shell/$part.stl" "$project/shell/$part.step"
+  done
+  bash "$project/shell/export.sh" 2>&1 | tee "$output/export.log"
+  for part in "${parts[@]}"; do
     test -s "$project/shell/$part.stl"
     test -s "$project/shell/$part.step"
     cp "$project/shell/$part.stl" "$project/shell/$part.step" "$output/"
@@ -67,6 +76,14 @@ case "$mode" in
     build_firmware "$source/$device" source
     build_firmware "$root" destination
     cmp "$artifact_dir/source/ism_trackball.uf2" "$artifact_dir/destination/ism_trackball.uf2"
+    ;;
+  mechanical)
+    build_mechanical "$source/$device" source
+    build_mechanical "$root" destination
+    for part in "${parts[@]}"; do
+      cmp "$artifact_dir/source/$part.stl" "$artifact_dir/destination/$part.stl"
+      cmp "$artifact_dir/source/$part.step" "$artifact_dir/destination/$part.step"
+    done
     ;;
   *)
     echo "unknown output mode: $mode" >&2
