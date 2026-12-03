@@ -56,7 +56,7 @@ VID/PID: **0x1209 / 0x0009** (pid.codes ISM allocation).
 
 ## Testing
 
-1. Host sees “ISM Trackball” HID boot mouse.
+1. Host sees “ISM Trackball” HID boot mouse. Verify stationary button press and release and the reported state after USB mount or resume.
 2. Left / right / middle buttons click.
 3. Encoder scrolls wheel; encoder switch = middle.
 4. Ball motion (after sensor bring-up) moves cursor.
