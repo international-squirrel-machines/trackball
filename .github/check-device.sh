@@ -7,13 +7,14 @@ artifacts="$root/artifacts"
 mkdir -p "$artifacts"
 git -C "$root" rev-parse HEAD > "$artifacts/revision.txt"
 
-LIBRARY_REF=75ca79338607d014f96ca0aa0fdbeac130050ae1
-BUILD_TOOLS_REF=3b97d05f6cf80709f677e56f173c223b32064c65
+LIBRARY_REF=03ef1296e7b5082cb1ba091fed146666599f1cbb
+BUILD_TOOLS_REF=c3c0c61636a2f96c0ee50e68ff98bfe933381b8f
 
 link_shared() {
   rm -f "$root/common" "$root/.deps/common"
-  ln -s "$root/.deps/library" "$root/common"
-  ln -s "$root/.deps/library" "$root/.deps/common"
+  # Relative targets so the KiCad container bind-mount at /workspace still resolves.
+  ln -sfn .deps/library "$root/common"
+  ln -sfn library "$root/.deps/common"
   git -C "$root/.deps/library" rev-parse HEAD | tee "$artifacts/library-revision.txt"
   git -C "$root/.deps/build-tools" rev-parse HEAD | tee "$artifacts/build-tools-revision.txt"
   test "$(cat "$artifacts/library-revision.txt")" = "$LIBRARY_REF"
@@ -22,6 +23,9 @@ link_shared() {
   test -f "$root/.deps/common/kicad/ISM.kicad_sym"
   test -f "$root/.deps/build-tools/ism_hw/__init__.py"
   test -f "$root/.deps/build-tools/compare_openscad_stl.py"
+  # Relative symlink sanity (absolute paths break Docker bind-mounts).
+  test "$(readlink "$root/common")" = ".deps/library"
+  test "$(readlink "$root/.deps/common")" = "library"
 }
 
 build_firmware() {
