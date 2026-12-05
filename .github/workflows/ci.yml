@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  LIBRARY_REF: 03ef1296e7b5082cb1ba091fed146666599f1cbb
+  BUILD_TOOLS_REF: c3c0c61636a2f96c0ee50e68ff98bfe933381b8f
+
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -27,7 +31,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: international-squirrel-machines/ism-hardware-build-tools
-          ref: 3b97d05f6cf80709f677e56f173c223b32064c65
+          ref: ${{ env.BUILD_TOOLS_REF }}
           path: .deps/build-tools
           persist-credentials: false
 
@@ -35,7 +39,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: international-squirrel-machines/ism-kicad-library
-          ref: 75ca79338607d014f96ca0aa0fdbeac130050ae1
+          ref: ${{ env.LIBRARY_REF }}
           path: .deps/library
           persist-credentials: false
 
