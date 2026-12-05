@@ -1,7 +1,5 @@
 # Output reproduction
 
-Migrated from the International Squirrel Machines monorepo trackball tree. Device outputs are reproduced from this repository alone (no monorepo checkout).
-
 The device-specific generator lives in `scripts/build_trackball.py`. CI pins the KiCad 8.0.9 container by digest, [`ism-kicad-library`](https://github.com/international-squirrel-machines/ism-kicad-library) at `03ef1296e7b5082cb1ba091fed146666599f1cbb`, and [`ism-hardware-build-tools`](https://github.com/international-squirrel-machines/ism-hardware-build-tools) at `c3c0c61636a2f96c0ee50e68ff98bfe933381b8f`. The build-tools checkout supplies `ism_hw` and `compare_openscad_stl.py` (oriented OpenSCAD STL facet comparison). CAD verification also pins [`ism-cad-verifier`](https://github.com/international-squirrel-machines/ism-cad-verifier) as `tools/` (`tools/cad_verify.py`).
 
 For a local Linux regeneration, use KiCad 8 and its Python bindings:
