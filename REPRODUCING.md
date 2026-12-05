@@ -1,16 +1,21 @@
 # Output reproduction
 
-This device was migrated from [`1e7f6c93bb9fa88a6060b67d5cb8532861da5914`](https://github.com/squirelworks/international-squirrel-machines/tree/1e7f6c93bb9fa88a6060b67d5cb8532861da5914/trackball). The output parity workflow records the exact source and destination revisions and runs the matching builds in their own checkout directories.
+Migrated from the International Squirrel Machines monorepo trackball tree. Device outputs are reproduced from this repository alone (no monorepo checkout).
 
-The workflow uses KiCad 8 to regenerate the board, schematic, project, Gerber and drill archive, BOM, and placement CSV. It runs the generator’s ERC and DRC checks, compiles `ism_trackball.uf2` with the Pico SDK revision used by the original consumer firmware workflow, and generates the STL parts with OpenSCAD. The source STEP exporter writes bounding-box placeholders with a single Cartesian point. The migration preserves those files as mechanical scaffolds.
+The device-specific generator lives in `scripts/build_trackball.py`. CI pins the KiCad 8.0.9 container by digest, [`ism-kicad-library`](https://github.com/international-squirrel-machines/ism-kicad-library) at `75ca79338607d014f96ca0aa0fdbeac130050ae1`, and [`ism-hardware-build-tools`](https://github.com/international-squirrel-machines/ism-hardware-build-tools) at `3b97d05f6cf80709f677e56f173c223b32064c65`. The build-tools checkout supplies `ism_hw` and `compare_openscad_stl.py` (oriented OpenSCAD STL facet comparison).
 
-The device-specific generator lives in `scripts/build_trackball.py`. The workflow pins the KiCad 8.0.9 container by digest and the organization’s KiCad library and build tools by commit. It uploads results from both checkouts as `trackball-cad-parity`, `trackball-firmware-parity`, and `trackball-mechanical-parity`. The shared build-tools checkout supplies `ism_hw`. STL comparison preserves exact triangle coordinates, winding, and normals as OpenSCAD can emit the same facets in a different order.
-
-For a local Linux regeneration, use KiCad 8 and its Python bindings. Check out the KiCad library at `c09acb1486e86010893a5bd4de3c2aac1ee1a7aa` in `.deps/library` and the hardware build tools at `f15410ad648168ad31aaffbebaf7378b4bb1dd1f` in `.deps/build-tools` from the corresponding [organization repositories](https://github.com/international-squirrel-machines). In CI, the shared helper normalizes whitespace in the stock KiCad pin tokens for both builds. Run `sudo /usr/bin/python3 -B .deps/build-tools/scripts/prepare_kicad_symbols.py /usr/share/kicad/symbols` on a dedicated build environment if its KiCad libraries use multiline pin tokens.
+For a local Linux regeneration, use KiCad 8 and its Python bindings:
 
 ```bash
-ln -s "$PWD/.deps/library/common" common
-ln -s "$PWD/common" .deps/build-tools/common
-PYTHONPATH="$PWD/.deps/build-tools/scripts" /usr/bin/python3 scripts/build_trackball.py
+git clone https://github.com/international-squirrel-machines/ism-kicad-library .deps/library
+git -C .deps/library checkout 75ca79338607d014f96ca0aa0fdbeac130050ae1
+git clone https://github.com/international-squirrel-machines/ism-hardware-build-tools .deps/build-tools
+git -C .deps/build-tools checkout 3b97d05f6cf80709f677e56f173c223b32064c65
+ln -sfn "$PWD/.deps/library" common
+ln -sfn "$PWD/.deps/library" .deps/common
+sudo /usr/bin/python3 -B .deps/build-tools/prepare_kicad_symbols.py /usr/share/kicad/symbols
+PYTHONPATH="$PWD/.deps/build-tools" /usr/bin/python3 -B scripts/build_trackball.py
 bash shell/export.sh
+# Optional: confirm STLs match committed geometry
+python3 -B .deps/build-tools/compare_openscad_stl.py shell/case_bottom.stl shell/case_bottom.stl
 ```

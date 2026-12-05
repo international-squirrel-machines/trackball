@@ -12,12 +12,12 @@ R4,10k,0603,1,Generic,10k,C25804,RUN pullup
 "C1,C2",10uF,0805,2,Generic,10uF,C15850,
 "C3,C4",15pF,0603,2,Generic,15pF,C1007,
 C5-C10,100nF,0603,6,Generic,100nF,C14663,Decoupling
-"SW_L,SW_R,SW_M",PTS645,PTS645,3,C&K,PTS645,C318884,Mouse buttons
+"SW_L,SW_R,SW_M",PTS645,PTS645,3,C&K,PTS645,C318884,Trackball buttons
 SW_ENC,EC11,EC11E-Switch,1,Alps,EC11E,C318975,Scroll encoder
 "SW_BOOT,SW_RST",PTS645,PTS645,2,C&K,PTS645,C318884,
 D_PWR,LED,0603,1,Generic,LED,C2286,
 H1-H4,M2 hole,MountingHole,4,Generic,,,No LCSC — mechanical NPTH (excluded from SMT fab readiness)
-CASE,mouse shell,STL/STEP,1,Print service,,,No LCSC — off-board printable shell (see shell/)
+CASE,trackball shell,STL/STEP,1,Print service,,,No LCSC — off-board printable shell (see shell/)
 FEET,PTFE dots,,2,Generic,,,No LCSC — off-board mechanical
 SCREWS,M2x6,M2,4,Generic,,,No LCSC — off-board mechanical
 CABLE,USB-C,,1,Generic,,,No LCSC — off-board cable
