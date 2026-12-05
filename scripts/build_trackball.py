@@ -400,8 +400,16 @@ def manhattan(b, a, c, net, layer, w=TW, horiz_first=True):
 
 
 def build_pcb() -> PcbBuilder:
-    """Trackball PCB (mouse electronics + ball cup area). Signals F/B, GND In1, +3V3 In2."""
-    w, h = 90.0, 110.0  # room for ~34 mm ball cup + buttons
+    """Trackball PCB: 90×110 with optical sensor under the ~34 mm ball cup.
+
+    Layout (not a mouse clone):
+      - USB-C centered on the front edge
+      - MCU / power / flash island on the left of the cup
+      - ISM optical sensor at the cup center (45, 46)
+      - L/M/R + EC11 on the rear button deck
+      - M2 holes at the shell posts
+    """
+    w, h = 90.0, 110.0
     b = PcbBuilder("ISM Trackball", w, h)
     ds = b.board.GetDesignSettings()
     ds.m_SolderMaskExpansion = 0
@@ -417,9 +425,10 @@ def build_pcb() -> PcbBuilder:
     F, B, IN1, IN2 = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu
 
     # ----- Placement -----
+    # Front USB strip (shell cutout is centered on the short edge).
     b.add_footprint(
         "Connector_USB.pretty", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "J1",
-        30, 8, value="USB_C",
+        45, 8, value="USB_C",
         pad_nets={
             "A4": "+5V", "A9": "+5V", "B4": "+5V", "B9": "+5V",
             "A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "S1": "GND",
@@ -427,21 +436,22 @@ def build_pcb() -> PcbBuilder:
             "A5": "CC1", "B5": "CC2", "A8": "GND", "B8": "GND",
         },
     )
-    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R1", 12, 16, value="5.1k",
+    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R1", 30, 16, value="5.1k",
                     pad_nets={"1": "CC1", "2": "GND"})
-    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R2", 48, 16, value="5.1k",
+    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R2", 60, 16, value="5.1k",
                     pad_nets={"1": "CC2", "2": "GND"})
-    b.add_footprint("Package_TO_SOT_SMD.pretty", "SOT-23-6", "U2", 48, 24, value="USBLC6-2SC6",
+    b.add_footprint("Package_TO_SOT_SMD.pretty", "SOT-23-6", "U2", 68, 22, value="USBLC6-2SC6",
                     pad_nets={"1": "USB_DP", "6": "USB_DP", "3": "USB_DM", "4": "USB_DM",
                               "2": "GND", "5": "+5V"})
-    b.add_footprint("Package_TO_SOT_SMD.pretty", "TO-252-3_TabPin2", "U3", 12, 26, value="AMS1117-3.3",
+    b.add_footprint("Package_TO_SOT_SMD.pretty", "TO-252-3_TabPin2", "U3", 16, 20, value="AMS1117-3.3",
                     pad_nets={"1": "GND", "2": "+3V3", "3": "+5V"})
-    b.add_footprint("Capacitor_SMD.pretty", "C_0805_2012Metric", "C1", 12, 36, value="10uF",
+    b.add_footprint("Capacitor_SMD.pretty", "C_0805_2012Metric", "C1", 16, 30, value="10uF",
                     pad_nets={"1": "+5V", "2": "GND"})
-    b.add_footprint("Capacitor_SMD.pretty", "C_0805_2012Metric", "C2", 22, 36, value="10uF",
+    b.add_footprint("Capacitor_SMD.pretty", "C_0805_2012Metric", "C2", 26, 30, value="10uF",
                     pad_nets={"1": "+3V3", "2": "GND"})
 
-    mx, my = 24.0, 52.0
+    # Left MCU island — clear of the ball cup centered at (45, 46).
+    mx, my = 16.0, 48.0
     u1 = b.add_footprint(
         "Package_DFN_QFN.pretty", "QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm", "U1",
         mx, my, value="RP2040",
@@ -459,7 +469,7 @@ def build_pcb() -> PcbBuilder:
     )
     b.add_footprint(
         "Package_SO.pretty", "SOIC-8_3.9x4.9mm_P1.27mm", "U4",
-        42, 52, value="W25Q128JVS",
+        16, 64, value="W25Q128JVS",
         pad_nets={
             "1": "QSPI_SS", "2": "QSPI_SD1", "3": "QSPI_SD2", "4": "GND",
             "5": "QSPI_SD0", "6": "QSPI_SCLK", "7": "QSPI_SD3", "8": "+3V3",
@@ -467,48 +477,52 @@ def build_pcb() -> PcbBuilder:
     )
     b.add_footprint(
         "Crystal.pretty", "Crystal_SMD_3225-4Pin_3.2x2.5mm", "Y1",
-        10, 52, value="12MHz",
+        8, 48, value="12MHz",
         pad_nets={"1": "XIN", "2": "GND", "3": "XOUT", "4": "GND"},
     )
-    b.add_footprint("Capacitor_SMD.pretty", "C_0603_1608Metric", "C3", 10, 44, value="15pF",
+    b.add_footprint("Capacitor_SMD.pretty", "C_0603_1608Metric", "C3", 8, 40, value="15pF",
                     pad_nets={"1": "XIN", "2": "GND"})
-    b.add_footprint("Capacitor_SMD.pretty", "C_0603_1608Metric", "C4", 10, 60, value="15pF",
+    b.add_footprint("Capacitor_SMD.pretty", "C_0603_1608Metric", "C4", 8, 56, value="15pF",
                     pad_nets={"1": "XOUT", "2": "GND"})
-    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_BOOT", 54, 44, value="BOOT",
+    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_BOOT", 28, 40, value="BOOT",
                     pad_nets={"1": "QSPI_SS", "2": "GND"})
-    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_RST", 54, 58, value="RESET",
+    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_RST", 28, 58, value="RESET",
                     pad_nets={"1": "RUN", "2": "GND"})
-    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R3", 42, 40, value="1k",
+    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R3", 28, 48, value="1k",
                     pad_nets={"1": "QSPI_SS", "2": "+3V3"})
-    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R4", 42, 64, value="10k",
+    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R4", 28, 66, value="10k",
                     pad_nets={"1": "RUN", "2": "+3V3"})
-    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R5", 12, 64, value="1k",
+    b.add_footprint("Resistor_SMD.pretty", "R_0603_1608Metric", "R5", 8, 66, value="1k",
                     pad_nets={"1": "+3V3", "2": "LED_A"})
-    b.add_footprint("LED_SMD.pretty", "LED_0603_1608Metric", "D_PWR", 20, 64, value="LED",
+    b.add_footprint("LED_SMD.pretty", "LED_0603_1608Metric", "D_PWR", 8, 72, value="LED",
                     pad_nets={"1": "GND", "2": "LED_A"})
-    for i, x in enumerate([28, 32, 36, 40, 44, 48]):
+    for i, (cx, cy) in enumerate([(12, 36), (16, 36), (20, 36), (24, 36), (12, 58), (20, 58)]):
         b.add_footprint(
             "Capacitor_SMD.pretty", "C_0603_1608Metric", f"C{5 + i}",
-            x, 40, value="100nF", pad_nets={"1": "+3V3", "2": "GND"},
+            cx, cy, value="100nF", pad_nets={"1": "+3V3", "2": "GND"},
         )
-    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_L", 10, 72, value="L",
-                    pad_nets={"1": "BTN_L", "2": "GND"})
-    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_M", 30, 72, value="M",
-                    pad_nets={"1": "BTN_M", "2": "GND"})
-    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_R", 50, 72, value="R",
-                    pad_nets={"1": "BTN_R", "2": "GND"})
+
+    # Optical sensor under the ball cup (shell sphere at pcb center-x, 0.42*h).
     b.add_footprint(
-        "Rotary_Encoder.pretty", "RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm", "SW_ENC",
-        30, 84, value="EC11",
-        pad_nets={"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"},
-    )
-    b.add_footprint(
-        "ISM.pretty", "ISM_OpticalSensor_8pad", "U5", 30, 95, value="ISM_OPT",
+        "ISM.pretty", "ISM_OpticalSensor_8pad", "U5", 45, 46, value="ISM_OPT",
         pad_nets={
             "1": "+3V3", "2": "GND", "3": "SENS_SCLK", "4": "SENS_MOSI",
             "5": "SENS_MISO", "6": "SENS_NCS", "7": "SENS_MOTION", "8": "SENS_RESET",
         },
         lib_path=ISM_PRETTY,
+    )
+
+    # Rear button deck below the cup.
+    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_L", 22, 88, value="L",
+                    pad_nets={"1": "BTN_L", "2": "GND"})
+    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_M", 45, 88, value="M",
+                    pad_nets={"1": "BTN_M", "2": "GND"})
+    b.add_footprint("Button_Switch_SMD.pretty", "SW_SPST_PTS645", "SW_R", 68, 88, value="R",
+                    pad_nets={"1": "BTN_R", "2": "GND"})
+    b.add_footprint(
+        "Rotary_Encoder.pretty", "RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm", "SW_ENC",
+        45, 96, value="EC11",
+        pad_nets={"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"},
     )
     for i, (x, y) in enumerate([(5, 5), (85, 5), (5, 105), (85, 105)], start=1):
         b.add_footprint(
@@ -523,18 +537,12 @@ def build_pcb() -> PcbBuilder:
         manhattan(b, pad_xy(fp(ra), pa), pad_xy(fp(rb), pb), net, layer, width, horiz_first)
 
     def fan_out(p, net, vx, vy):
-        """Pad → via on F, return via coord. No other copper assumed nearby."""
-        track(b, p, (vx, p[1]), net, F, TW) if abs(vx - p[0]) > 1e-6 else None
-        track(b, (vx, p[1]), (vx, vy), net, F, TW) if abs(vy - p[1]) > 1e-6 else None
-        if abs(vx - p[0]) < 1e-6 and abs(vy - p[1]) < 1e-6:
-            pass
-        elif abs(vx - p[0]) < 1e-6:
-            track(b, p, (vx, vy), net, F, TW)
-        elif abs(vy - p[1]) < 1e-6:
-            track(b, p, (vx, vy), net, F, TW)
-        else:
+        """Pad → via on F, return via coord."""
+        if abs(vx - p[0]) > 1e-6 and abs(vy - p[1]) > 1e-6:
             track(b, p, (vx, p[1]), net, F, TW)
             track(b, (vx, p[1]), (vx, vy), net, F, TW)
+        elif abs(vx - p[0]) < 1e-6 or abs(vy - p[1]) < 1e-6:
+            track(b, p, (vx, vy), net, F, TW)
         via(b, vx, vy, net)
         return (vx, vy)
 
@@ -561,7 +569,7 @@ def build_pcb() -> PcbBuilder:
         except Exception as e:
             print("stub fail", args, e, flush=True)
 
-    # CC / ESD near USB — stay north of y=14, never cross D+/D- pad row horizontally on F
+    # CC / ESD near USB — stay north of the D+/D− pad row on F.
     for rref, jpad, net in [("R1", "A5", "CC1"), ("R2", "B5", "CC2")]:
         rp, jp = pad_xy(fp(rref), "1"), pad_xy(fp("J1"), jpad)
         track(b, rp, (rp[0], 12.0), net, F, TW)
@@ -573,10 +581,10 @@ def build_pcb() -> PcbBuilder:
         track(b, (up[0], ye), (jp[0], ye), net, F, TW)
         track(b, (jp[0], ye), jp, net, F, TW)
 
-    # USB to MCU: B.Cu left channels x=3.5 / 5.5
+    # USB to MCU on B.Cu left edge channels.
     for jpad, net, vx, y0, y1, mcu_pad in [
-        ("A6", "USB_DP", 3.5, 14.0, 48.0, "47"),
-        ("A7", "USB_DM", 5.5, 15.0, 50.0, "46"),
+        ("A6", "USB_DP", 3.5, 14.0, 44.0, "47"),
+        ("A7", "USB_DM", 5.5, 15.0, 46.0, "46"),
     ]:
         jp = pad_xy(fp("J1"), jpad)
         ye = 12.5 if net == "USB_DP" else 13.5
@@ -586,38 +594,36 @@ def build_pcb() -> PcbBuilder:
         track(b, (vx, y0), (vx, y1), net, B, TW)
         via(b, vx, y1, net)
         mp = pad_xy(u1, mcu_pad)
-        # approach from left; stay outside package
         track(b, (vx, y1), (mx - 6.0, y1), net, F, 0.2)
         track(b, (mx - 6.0, y1), (mx - 6.0, mp[1]), net, F, 0.2)
         track(b, (mx - 6.0, mp[1]), mp, net, F, 0.2)
 
-    # +5V on In2 (avoid B.Cu signal crossings)
+    # +5V on In2
     a4 = pad_xy(fp("J1"), "A4")
     track(b, a4, (a4[0], 11.0), "+5V", F, 0.3)
-    track(b, (a4[0], 11.0), (9.0, 11.0), "+5V", F, 0.3)
-    via(b, 9.0, 11.0, "+5V")
-    track(b, (9.0, 11.0), (9.0, 26.0), "+5V", IN2, 0.4)
-    via(b, 9.0, 26.0, "+5V")
-    manhattan(b, (9.0, 26.0), pad_xy(fp("U3"), "3"), "+5V", F, 0.3)
+    track(b, (a4[0], 11.0), (12.0, 11.0), "+5V", F, 0.3)
+    via(b, 12.0, 11.0, "+5V")
+    track(b, (12.0, 11.0), (12.0, 20.0), "+5V", IN2, 0.4)
+    via(b, 12.0, 20.0, "+5V")
+    manhattan(b, (12.0, 20.0), pad_xy(fp("U3"), "3"), "+5V", F, 0.3)
     stub("U2", "5", "U3", "3", "+5V", width=0.3)
     stub("C1", "1", "U3", "3", "+5V", width=0.3)
 
-    # +3V3: LDO → C2 → MCU pad1 on F; power vias → In2 ring outside package
+    # +3V3: LDO → C2 → MCU; decoupling taps; In2 spokes; sensor feed
     stub("U3", "2", "C2", "1", "+3V3", width=0.3)
     stub("C2", "1", "U1", "1", "+3V3", width=0.3)
-    # R3/R4/R5/U4 tap the +3V3 bus at y=38.5 instead of long manhattan stubs.
-    # decoupling +3V3 bus on F at y=38.5 (north of caps at y=40)
     for i in range(6):
         p = pad_xy(fp(f"C{5 + i}"), "1")
-        track(b, p, (p[0], 38.5), "+3V3", F, 0.25)
-    track(b, (28.0, 38.5), (48.0, 38.5), "+3V3", F, 0.3)
-    track(b, (28.0, 38.5), (22.0, 38.5), "+3V3", F, 0.3)
-    manhattan(b, (22.0, 38.5), pad_xy(fp("C2"), "1"), "+3V3", F, 0.3)
-    for ref, pn in [("R3", "2"), ("R4", "2"), ("R5", "1"), ("U4", "8")]:
+        track(b, p, (p[0], p[1] - 1.5 if p[1] < 50 else p[1] + 1.5), "+3V3", F, 0.25)
+    # north decoupling bus (C5–C8 at y=36) and south bus (C9–C10 at y=58)
+    track(b, (12.0, 34.5), (24.0, 34.5), "+3V3", F, 0.3)
+    track(b, (12.0, 59.5), (20.0, 59.5), "+3V3", F, 0.3)
+    manhattan(b, (24.0, 34.5), pad_xy(fp("C2"), "1"), "+3V3", F, 0.3)
+    manhattan(b, (12.0, 59.5), pad_xy(fp("U4"), "8"), "+3V3", F, 0.25)
+    for ref, pn in [("R3", "2"), ("R4", "2"), ("R5", "1")]:
         p = pad_xy(fp(ref), pn)
-        track(b, p, (p[0], 38.5), "+3V3", F, 0.25)
-        track(b, (p[0], 38.5), (max(22.0, min(48.0, p[0])), 38.5), "+3V3", F, 0.25)
-    # MCU remaining IOVDD on In2 via outward spokes (clear of signal vias)
+        manhattan(b, p, pad_xy(fp("C2"), "1"), "+3V3", F, 0.25)
+
     pwr = ["10", "22", "23", "33", "42", "49", "50", "43", "44", "45", "48"]
     pwr_vias = []
     for n in pwr:
@@ -628,70 +634,62 @@ def build_pcb() -> PcbBuilder:
         track(b, p, (vx, vy), "+3V3", F, 0.2)
         via(b, vx, vy, "+3V3")
         pwr_vias.append((vx, vy))
-    # tie first power via to C2 on In2, then chain vias on In2
-    via(b, 22.0, 38.5, "+3V3")
+    via(b, 26.0, 34.5, "+3V3")
     if pwr_vias:
-        track(b, (22.0, 38.5), pwr_vias[0], "+3V3", IN2, 0.3)
+        track(b, (26.0, 34.5), pwr_vias[0], "+3V3", IN2, 0.3)
         for a, c in zip(pwr_vias, pwr_vias[1:]):
             manhattan(b, a, c, "+3V3", IN2, 0.25)
-    # Sensor VDD via In2
     sp = pad_xy(fp("U5"), "1")
-    fan_out(sp, "+3V3", sp[0] - 2.5, sp[1])
-    track(b, (sp[0] - 2.5, sp[1]), (sp[0] - 2.5, 38.5), "+3V3", IN2, 0.3)
-    track(b, (sp[0] - 2.5, 38.5), (22.0, 38.5), "+3V3", IN2, 0.3)
+    fan_out(sp, "+3V3", sp[0] - 3.0, sp[1])
+    track(b, (sp[0] - 3.0, sp[1]), (26.0, sp[1]), "+3V3", IN2, 0.3)
+    track(b, (26.0, sp[1]), (26.0, 34.5), "+3V3", IN2, 0.3)
 
     # ----- Signals on B.Cu dedicated X channels -----
-    # Buttons
     for sw_ref, net, vx, mcu_pad in [
-        ("SW_L", "BTN_L", 8.0, "2"),
-        ("SW_M", "BTN_M", 26.0, "4"),
-        ("SW_R", "BTN_R", 52.0, "3"),
+        ("SW_L", "BTN_L", 10.0, "2"),
+        ("SW_M", "BTN_M", 40.0, "4"),
+        ("SW_R", "BTN_R", 72.0, "3"),
     ]:
         p = pad_xy(fp(sw_ref), "1")
         fan_out(p, net, vx, p[1])
-        track(b, (vx, p[1]), (vx, 58.0), net, B, TW)
-        via(b, vx, 58.0, net)
+        track(b, (vx, p[1]), (vx, my + 8.0), net, B, TW)
+        via(b, vx, my + 8.0, net)
         mp = pad_xy(u1, mcu_pad)
-        # from via at y=58 into pad from south, outside package
-        track(b, (vx, 58.0), (vx, my + 6.5), net, F, 0.2)
-        track(b, (vx, my + 6.5), (mp[0], my + 6.5), net, F, 0.2)
-        track(b, (mp[0], my + 6.5), mp, net, F, 0.2)
+        track(b, (vx, my + 8.0), (mp[0], my + 8.0), net, F, 0.2)
+        track(b, (mp[0], my + 8.0), mp, net, F, 0.2)
 
-    # Encoder
     for enc_pad, net, vx, mcu_pad in [
-        ("A", "ENC_A", 16.0, "5"),
-        ("B", "ENC_B", 18.0, "6"),
-        ("S1", "ENC_SW", 44.0, "7"),
+        ("A", "ENC_A", 36.0, "5"),
+        ("B", "ENC_B", 38.0, "6"),
+        ("S1", "ENC_SW", 54.0, "7"),
     ]:
         p = pad_xy(fp("SW_ENC"), enc_pad)
         fan_out(p, net, vx, p[1])
-        track(b, (vx, p[1]), (vx, 59.0), net, B, TW)
-        via(b, vx, 59.0, net)
+        track(b, (vx, p[1]), (vx, my + 8.0), net, B, TW)
+        via(b, vx, my + 8.0, net)
         mp = pad_xy(u1, mcu_pad)
-        track(b, (vx, 59.0), (vx, my + 6.5), net, F, 0.2)
-        track(b, (vx, my + 6.5), (mp[0], my + 6.5), net, F, 0.2)
-        track(b, (mp[0], my + 6.5), mp, net, F, 0.2)
+        track(b, (vx, my + 8.0), (mp[0], my + 8.0), net, F, 0.2)
+        track(b, (mp[0], my + 8.0), mp, net, F, 0.2)
 
-    # Sensor SPI
     for sens_pad, net, vx, mcu_pad in [
-        ("3", "SENS_SCLK", 12.0, "8"),
-        ("4", "SENS_MOSI", 14.0, "9"),
-        ("5", "SENS_MISO", 46.0, "11"),
-        ("6", "SENS_NCS", 48.0, "12"),
-        ("7", "SENS_MOTION", 50.0, "13"),
-        ("8", "SENS_RESET", 54.0, "14"),
+        ("3", "SENS_SCLK", 34.0, "8"),
+        ("4", "SENS_MOSI", 36.0, "9"),
+        ("5", "SENS_MISO", 54.0, "11"),
+        ("6", "SENS_NCS", 56.0, "12"),
+        ("7", "SENS_MOTION", 58.0, "13"),
+        ("8", "SENS_RESET", 60.0, "14"),
     ]:
         p = pad_xy(fp("U5"), sens_pad)
         fan_out(p, net, vx, p[1])
-        track(b, (vx, p[1]), (vx, 60.0), net, B, TW)
-        via(b, vx, 60.0, net)
+        # Run beside the cup to the MCU island on B.Cu, then up to the pad.
+        track(b, (vx, p[1]), (vx, my + 8.0), net, B, TW)
+        via(b, vx, my + 8.0, net)
         mp = pad_xy(u1, mcu_pad)
-        track(b, (vx, 60.0), (vx, my + 6.5), net, F, 0.2)
-        track(b, (vx, my + 6.5), (mp[0], my + 6.5), net, F, 0.2)
-        track(b, (mp[0], my + 6.5), mp, net, F, 0.2)
+        track(b, (vx, my + 8.0), (mp[0], my + 8.0), net, F, 0.2)
+        track(b, (mp[0], my + 8.0), mp, net, F, 0.2)
 
-    # ----- GND on In1 only (spine) + sparse vias far from PTHs -----
-    spine = [(10.0, 20.0), (10.0, 90.0), (50.0, 90.0), (50.0, 20.0), (10.0, 20.0)]
+    # ----- GND on In1 spine -----
+    spine = [(10.0, 18.0), (10.0, 100.0), (80.0, 100.0), (80.0, 18.0), (10.0, 18.0)]
     for a, c in zip(spine, spine[1:]):
         track(b, a, c, "GND", IN1, 0.5)
 
@@ -700,62 +698,57 @@ def build_pcb() -> PcbBuilder:
         nearest = min(spine, key=lambda q: abs(q[0] - x) + abs(q[1] - y))
         manhattan(b, (x, y), nearest, "GND", IN1, 0.3)
 
-    # Cap GND bus south of decoupling row → one via
     for i in range(6):
         p = pad_xy(fp(f"C{5 + i}"), "2")
-        track(b, p, (p[0], 41.5), "GND", F, 0.25)
-    track(b, (28.0, 41.5), (48.0, 41.5), "GND", F, 0.3)
-    track(b, (38.0, 41.5), (38.0, 42.8), "GND", F, 0.3)
-    gnd_via(38.0, 42.8)
+        track(b, p, (p[0], p[1] + 1.5 if p[1] < 50 else p[1] - 1.5), "GND", F, 0.25)
+    track(b, (12.0, 37.5), (24.0, 37.5), "GND", F, 0.3)
+    track(b, (12.0, 56.5), (20.0, 56.5), "GND", F, 0.3)
+    gnd_via(18.0, 37.5)
+    gnd_via(16.0, 56.5)
 
-    # Bulk / crystal / LDO / ESD / LED / flash GND
     for ref, pn, vx, vy in [
-        ("C1", "2", 14.0, 37.5),
-        ("C2", "2", 24.0, 37.5),
-        ("C3", "2", 12.0, 44.0),
-        ("C4", "2", 12.0, 60.0),
-        ("U3", "1", 8.0, 28.0),
-        ("U2", "2", 48.0, 27.0),
-        ("U4", "4", 40.0, 56.0),
-        ("Y1", "2", 12.0, 54.0),
-        ("D_PWR", "1", 20.0, 66.0),
-        ("R1", "2", 18.8, 18.0),
-        ("R2", "2", 42.8, 18.0),
-        ("U5", "2", 22.0, 93.0),
+        ("C1", "2", 18.0, 32.0),
+        ("C2", "2", 28.0, 32.0),
+        ("C3", "2", 10.0, 40.0),
+        ("C4", "2", 10.0, 56.0),
+        ("U3", "1", 12.0, 22.0),
+        ("U2", "2", 68.0, 26.0),
+        ("U4", "4", 14.0, 68.0),
+        ("Y1", "2", 10.0, 50.0),
+        ("D_PWR", "1", 10.0, 74.0),
+        ("R1", "2", 34.0, 18.0),
+        ("R2", "2", 56.0, 18.0),
+        ("U5", "2", 42.0, 48.0),
     ]:
         p = pad_xy(fp(ref), pn)
         manhattan(b, p, (vx, vy), "GND", F, 0.3)
         gnd_via(vx, vy)
 
-    # MCU EP → via south of package then In1
     ep = pad_xy(u1, "57")
     track(b, ep, (ep[0], my + 7.5), "GND", F, 0.4)
     gnd_via(ep[0], my + 7.5)
 
-    # Switch GND pads — via east/west into clear space
     for ref, pn, vx, vy in [
-        ("SW_L", "2", 6.0, 72.0),
-        ("SW_M", "2", 34.0, 72.0),
-        ("SW_R", "2", 56.0, 72.0),
-        ("SW_BOOT", "2", 56.0, 48.0),
-        ("SW_RST", "2", 56.0, 62.0),
-        ("SW_ENC", "C", 34.0, 84.0),
-        ("SW_ENC", "S2", 48.0, 80.0),
+        ("SW_L", "2", 18.0, 88.0),
+        ("SW_M", "2", 49.0, 88.0),
+        ("SW_R", "2", 74.0, 88.0),
+        ("SW_BOOT", "2", 32.0, 40.0),
+        ("SW_RST", "2", 32.0, 58.0),
+        ("SW_ENC", "C", 49.0, 96.0),
+        ("SW_ENC", "S2", 56.0, 92.0),
     ]:
         p = pad_xy(fp(ref), pn)
         manhattan(b, p, (vx, vy), "GND", F, 0.3)
         gnd_via(vx, vy)
 
-    # USB GND pads → vias at y=10.5 (no horizontal across D+/D-)
-    for jpad, vx in [("A1", 24.0), ("A12", 36.0), ("S1", 30.0)]:
+    for jpad in ("A1", "A12", "S1"):
         jp = pad_xy(fp("J1"), jpad)
         track(b, jp, (jp[0], 10.5), "GND", F, 0.3)
         via(b, jp[0], 10.5, "GND")
-        manhattan(b, (jp[0], 10.5), (10.0, 20.0), "GND", IN1, 0.3)
+        manhattan(b, (jp[0], 10.5), (10.0, 18.0), "GND", IN1, 0.3)
 
-    # Mounting holes are PTH — touch In1 spine without extra near-hole vias
-    for href, target in [("H1", (10.0, 20.0)), ("H2", (50.0, 20.0)),
-                         ("H3", (10.0, 90.0)), ("H4", (50.0, 90.0))]:
+    for href, target in [("H1", (10.0, 18.0)), ("H2", (80.0, 18.0)),
+                         ("H3", (10.0, 100.0)), ("H4", (80.0, 100.0))]:
         hp = pad_xy(fp(href), "1")
         manhattan(b, hp, target, "GND", IN1, 0.4)
 
@@ -805,13 +798,13 @@ def export_fab(pcb: Path) -> None:
         ["C1,C2", "10uF", "0805", "2", "Generic", "10uF", "C15850", ""],
         ["C3,C4", "15pF", "0603", "2", "Generic", "15pF", "C1007", ""],
         ["C5-C10", "100nF", "0603", "6", "Generic", "100nF", "C14663", "Decoupling"],
-        ["SW_L,SW_R,SW_M", "PTS645", "PTS645", "3", "C&K", "PTS645", "C318884", "Mouse buttons"],
+        ["SW_L,SW_R,SW_M", "PTS645", "PTS645", "3", "C&K", "PTS645", "C318884", "Trackball buttons"],
         ["SW_ENC", "EC11", "EC11E-Switch", "1", "Alps", "EC11E", "C318975", "Scroll encoder"],
         ["SW_BOOT,SW_RST", "PTS645", "PTS645", "2", "C&K", "PTS645", "C318884", ""],
         ["D_PWR", "LED", "0603", "1", "Generic", "LED", "C2286", ""],
         ["H1-H4", "M2 hole", "MountingHole", "4", "Generic", "", "",
          "No LCSC — mechanical NPTH (excluded from SMT fab readiness)"],
-        ["CASE", "mouse shell", "STL/STEP", "1", "Print service", "", "",
+        ["CASE", "trackball shell", "STL/STEP", "1", "Print service", "", "",
          "No LCSC — off-board printable shell (see shell/)"],
         ["FEET", "PTFE dots", "", "2", "Generic", "", "",
          "No LCSC — off-board mechanical"],

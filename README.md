@@ -109,5 +109,4 @@ ESD: USBLC6-2SC6 on D+/D−. MCU pins: USB_DM = RP2040 pin 46, USB_DP = pin 47.
 
 ## Related
 
-- [#8](https://github.com/squirelworks/international-squirrel-machines/issues/8) Trackball
 - [ISM Mouse](https://github.com/international-squirrel-machines/mouse)
