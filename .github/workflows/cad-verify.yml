@@ -79,7 +79,9 @@ jobs:
           git -C .deps/library rev-parse HEAD | grep -qx "$LIBRARY_REF"
           git -C scripts rev-parse HEAD | grep -qx "$BUILD_TOOLS_REF"
           git -C tools rev-parse HEAD | grep -qx "$CAD_VERIFIER_REF"
-          ! grep -R -n 'squirelworks/international-squirrel-machines' .github/workflows
+          # Org-only pins — no SW monorepo checkout in this job.
+          ! test -e .original
+          ! test -e .deps/source
       - name: Install OpenSCAD
         run: |
           set -euxo pipefail
